@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GBS DELIVERY - Guaiúba, CE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #comanda-impressao, #comanda-impressao * {
+                visibility: visible;
+            }
+            #comanda-impressao {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 80mm;
+                font-family: 'Courier New', Courier, monospace;
+                font-size: 12px;
+                color: #000;
+                background: #fff;
+                padding: 10px;
+                margin: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans min-h-screen flex flex-col">
+
+    <!-- CABEÇALHO -->
+    <header class="bg-red-600 text-white shadow-md sticky top-0 z-40 no-print">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="mostrarTela('vitrine')">
+                <i class="fas fa-motorcycle text-2xl"></i>
+                <div>
+                    <h1 class="font-bold text-xl leading-none">GBS DELIVERY</h1>
+                    <p class="text-xs text-red-100">Guaiúba - CE</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <div id="user-menu" class="flex items-center space-x-2">
+                    <button onclick="mostrarTela('login')" class="bg-red-700 hover:bg-red-800 px-3 py-1.5 rounded text-sm font-medium">
+                        <i class="fas fa-user mr-1"></i> Entrar
+                    </button>
+                </div>
+                <button onclick="abrirCarrinho()" class="relative bg-white text-red-600 px-3 py-1.5 rounded font-bold text-sm hover:bg-gray-100 flex items-center">
+                    <i class="fas fa-shopping-cart mr-1"></i>
+                    <span id="cart-count">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 no-print">
+
+        <!-- TELA: LOGIN / CADASTRO -->
+        <section id="tela-login" class="hidden max-w-md mx-auto bg-white p-6 rounded-xl shadow-md">
+            <div class="flex border-b mb-4">
+                <button id="tab-login" onclick="alternarAbaAuth('login')" class="flex-1 py-2 font-bold text-red-600 border-b-2 border-red-600">Entrar</button>
+                <button id="tab-cadastro" onclick="alternarAbaAuth('cadastro')" class="flex-1 py-2 font-bold text-gray-500">Novo Usuário</button>
+            </div>
+
+            <!-- Form Login -->
+            <form id="form-login" onsubmit="fazerLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">E-mail ou Telefone</label>
+                    <input type="text" id="login-email" required class="w-full border rounded px-3 py-2" placeholder="seu@email.com">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Senha</label>
+                    <input type="password" id="login-senha" required class="w-full border rounded px-3 py-2" placeholder="******">
+                </div>
+                <button type="submit" class="w-full bg-red-600 text-white py-2 rounded font-bold hover:bg-red-700">Entrar</button>
+            </form>
+
+            <!-- Form Cadastro -->
+            <form id="form-cadastro" onsubmit="fazerCadastro(event)" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Nome Completo</label>
+                    <input type="text" id="cad-nome" required class="w-full border rounded px-3 py-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">E-mail ou WhatsApp</label>
+                    <input type="text" id="cad-email" required class="w-full border rounded px-3 py-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Bairro / Endereço em Guaiúba</label>
+                    <input type="text" id="cad-endereco" required class="w-full border rounded px-3 py-2" placeholder="Ex: Centro, Rua Principal, 123">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Senha</label>
+                    <input type="password" id="cad-senha" required class="w-full border rounded px-3 py-2">
+                </div>
+                <button type="submit" class="w-full bg-green-600 text-white py-2 rounded font-bold hover:bg-green-700">Criar Conta</button>
+            </form>
+        </section>
+
+        <!-- TELA: VITRINE DE LOJAS -->
+        <section id="tela-vitrine">
+            <!-- Busca e Filtros -->
+            <div class="mb-6 flex flex-col md:flex-row gap-4 justify-between items-center">
+                <div class="relative w-full md:w-96">
+                    <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                    <input type="text" id="busca-input" onkeyup="renderizarLojas()" placeholder="Buscar pizzaria, lanche ou farmácia..." class="w-full pl-10 pr-4 py-2 border rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+                </div>
+                <div class="flex space-x-2 overflow-x-auto w-full md:w-auto pb-1">
+                    <button onclick="filtrarCategoria('Todos', this)" class="cat-btn bg-red-600 text-white px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap">Todos</button>
+                    <button onclick="filtrarCategoria('Pizzaria', this)" class="cat-btn bg-white text-gray-700 border px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap">Pizzarias</button>
+                    <button onclick="filtrarCategoria('Lanchonete', this)" class="cat-btn bg-white text-gray-700 border px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap">Lanchonetes</button>
+                    <button onclick="filtrarCategoria('Farmácia', this)" class="cat-btn bg-white text-gray-700 border px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap">Farmácias</button>
+                </div>
+            </div>
+
+            <!-- Lista de Lojas -->
+            <div id="lista-lojas" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </section>
+
+        <!-- TELA: CARDÁPIO DA LOJA -->
+        <section id="tela-loja" class="hidden">
+            <button onclick="mostrarTela('vitrine')" class="mb-4 text-red-600 font-bold flex items-center hover:underline">
+                <i class="fas fa-arrow-left mr-2"></i> Voltar para todas as lojas
+            </button>
+            <div id="loja-detalhes" class="bg-white rounded-xl shadow p-6 mb-6"></div>
+            <h3 class="text-xl font-bold mb-4">Cardápio / Produtos</h3>
+            <div id="lista-produtos" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- TELA: PAINEL ADMINISTRADOR -->
+        <section id="tela-admin" class="hidden space-y-6">
+            <div class="flex justify-between items-center bg-gray-800 text-white p-4 rounded-xl">
+                <div>
+                    <h2 class="text-xl font-bold"><i class="fas fa-user-shield mr-2"></i> Painel do Administrador</h2>
+                    <p class="text-xs text-gray-300">Gerencie Pizzarias, Lanchonetes e Farmácias de Guaiúba</p>
+                </div>
+                <button onclick="mostrarTela('vitrine')" class="bg-gray-600 hover:bg-gray-500 px-3 py-1 rounded text-sm">Ver App</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Cadastrar Loja -->
+                <div class="bg-white p-6 rounded-xl shadow">
+                    <h3 class="font-bold text-lg mb-4 border-b pb-2">Cadastrar Nova Loja</h3>
+                    <form onsubmit="cadastrarLoja(event)" class="space-y-3">
+                        <input type="text" id="loja-nome" required placeholder="Nome da Loja" class="w-full border rounded px-3 py-2">
+                        <select id="loja-cat" required class="w-full border rounded px-3 py-2">
+                            <option value="Pizzaria">Pizzaria</option>
+                            <option value="Lanchonete">Lanchonete</option>
+                            <option value="Farmácia">Farmácia</option>
+                        </select>
+                        <input type="text" id="loja-whats" required placeholder="WhatsApp (só números, ex: 85999999999)" class="w-full border rounded px-3 py-2">
+                        <input type="text" id="loja-endereco" required placeholder="Endereço / Bairro em Guaiúba" class="w-full border rounded px-3 py-2">
+                        <input type="number" step="0.50" id="loja-taxa" required placeholder="Taxa de Entrega (R$)" class="w-full border rounded px-3 py-2">
+                        <button type="submit" class="w-full bg-red-600 text-white py-2 rounded font-bold hover:bg-red-700">Salvar Loja</button>
+                    </form>
+                </div>
+
+                <!-- Cadastrar Produto -->
+                <div class="bg-white p-6 rounded-xl shadow">
+                    <h3 class="font-bold text-lg mb-4 border-b pb-2">Adicionar Produto a uma Loja</h3>
+                    <form onsubmit="cadastrarProduto(event)" class="space-y-3">
+                        <select id="prod-loja-id" required class="w-full border rounded px-3 py-2"></select>
+                        <input type="text" id="prod-nome" required placeholder="Nome do Produto (ex: Pizza Calabresa)" class="w-full border rounded px-3 py-2">
+                        <input type="text" id="prod-desc" placeholder="Descrição / Ingredientes" class="w-full border rounded px-3 py-2">
+                        <input type="number" step="0.01" id="prod-preco" required placeholder="Preço (R$)" class="w-full border rounded px-3 py-2">
+                        <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded font-bold hover:bg-blue-700">Adicionar Produto</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Lista de Lojas Cadastradas -->
+            <div class="bg-white p-6 rounded-xl shadow">
+                <h3 class="font-bold text-lg mb-4">Lojas Cadastradas</h3>
+                <div id="admin-lista-lojas" class="space-y-2"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- RODAPÉ -->
+    <footer class="bg-gray-900 text-gray-300 py-6 mt-10 no-print">
+        <div class="max-w-6xl mx-auto px-4 text-center space-y-1">
+            <p class="font-bold text-white">GBS DELIVERY - Guaiúba, CE</p>
+            <p class="text-xs text-gray-400">Pedidos enviados para o WhatsApp da loja e prontos para impressão.</p>
+        </div>
+    </footer>
+
+    <!-- MODAL CARRINHO / CHECKOUT -->
+    <div id="modal-carrinho" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex justify-end no-print">
+        <div class="bg-white w-full max-w-md h-full flex flex-col shadow-xl">
+            <div class="bg-red-600 text-white p-4 flex justify-between items-center">
+                <h3 class="font-bold text-lg"><i class="fas fa-shopping-bag mr-2"></i> Seu Pedido</h3>
+                <button onclick="fecharCarrinho()" class="text-white text-2xl">&times;</button>
+            </div>
+            
+            <div id="cart-items" class="flex-grow overflow-y-auto p-4 space-y-3"></div>
+
+            <div class="border-t p-4 bg-gray-50 space-y-3">
+                <div class="flex justify-between font-bold text-lg">
+                    <span>Total:</span>
+                    <span id="cart-total">R$ 0,00</span>
+                </div>
+                
+                <div class="space-y-2">
+                    <input type="text" id="chk-nome" placeholder="Seu Nome" class="w-full border rounded px-3 py-1.5 text-sm">
+                    <input type="text" id="chk-endereco" placeholder="Endereço e Bairro (ex: Centro, Guaiúba)" class="w-full border rounded px-3 py-1.5 text-sm">
+                    <input type="text" id="chk-ref" placeholder="Ponto de Referência" class="w-full border rounded px-3 py-1.5 text-sm">
+                    <select id="chk-pag" class="w-full border rounded px-3 py-1.5 text-sm">
+                        <option value="Pix">Pix</option>
+                        <option value="Cartão">Cartão (Maquininha)</option>
+                        <option value="Dinheiro">Dinheiro (Precisa de troco?)</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-2">
+                    <button onclick="finalizarPedidoWhats()" class="bg-green-600 text-white py-2.5 rounded font-bold text-sm hover:bg-green-700 flex items-center justify-center">
+                        <i class="fab fa-whatsapp mr-1 text-lg"></i> Enviar WhatsApp
+                    </button>
+                    <button onclick="imprimirComanda()" class="bg-gray-800 text-white py-2.5 rounded font-bold text-sm hover:bg-gray-900 flex items-center justify-center">
+                        <i class="fas fa-print mr-1"></i> Imprimir Cupom
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÁREA OCULTA PARA IMPRESSÃO TÉRMICA (58mm / 80mm) -->
+    <div id="comanda-impressao" class="hidden print:block"></div>
+
+    <script>
+        // CREDENCIAIS DO ADMINISTRADOR (NÃO EXIBIDAS NA TELA)
+        const ADMIN_CREDS = {
+            email: "admin@gbsdelivery.com",
+            senha: "gbs@admin2026"
+        };
+
+        // DADOS INICIAIS DE EXEMPLO (GUAIÚBA - CE)
+        const dadosIniciaisLojas = [
+            {
+                id: 1,
+                nome: "Pizzaria Sabor de Guaiúba",
+                categoria: "Pizzaria",
+                whatsapp: "85992126359",
+                endereco: "Centro, Guaiúba - CE",
+                taxa: 5.00,
+                produtos: [
+                    { id: 101, nome: "Pizza Calabresa (G)", desc: "Molho, mussarela, calabresa, cebola e orégano", preco: 38.00 },
+                    { id: 102, nome: "Pizza Frango c/ Catupiry (G)", desc: "Frango desfiado, catupiry original e milho", preco: 42.00 },
+                    { id: 103, nome: "Refrigerante 2L", desc: "Coca-Cola ou Guaraná", preco: 12.00 }
+                ]
+            },
+            {
+                id: 2,
+                nome: "Top Lanches Guaiúba",
+                categoria: "Lanchonete",
+                whatsapp: "85992126359",
+                endereco: "Água Verde, Guaiúba - CE",
+                taxa: 4.00,
+                produtos: [
+                    { id: 201, nome: "X-Tudo Artesanal", desc: "Pão brioche, carne 150g, bacon, ovo, queijo e salada", preco: 22.00 },
+                    { id: 202, nome: "Batata Frita G", desc: "Porção crocante com cheddar e bacon", preco: 18.00 }
+                ]
+            },
+            {
+                id: 3,
+                nome: "Farmácia Saúde Total",
+                categoria: "Farmácia",
+                whatsapp: "85992126359",
+                endereco: "Praça da Matriz, Centro",
+                taxa: 3.00,
+                produtos: [
+                    { id: 301, nome: "Dipirona 500mg (10 comp)", desc: "Analgésico e antitérmico", preco: 6.50 },
+                    { id: 302, nome: "Vitamina C Efervescente", desc: "Tubo com 10 comprimidos", preco: 14.00 }
+                ]
+            }
+        ];
+
+        let lojas = JSON.parse(localStorage.getItem('gbs_lojas')) || dadosIniciaisLojas;
+        let usuarios = JSON.parse(localStorage.getItem('gbs_usuarios')) || [];
+        let usuarioLogado = JSON.parse(localStorage.getItem('gbs_logado')) || null;
+        let carrinho = [];
+        let lojaAtual = null;
+        let categoriaFiltro = 'Todos';
+
+        function salvarDados() {
+            localStorage.setItem('gbs_lojas', JSON.stringify(lojas));
+            localStorage.setItem('gbs_usuarios', JSON.stringify(usuarios));
+            localStorage.setItem('gbs_logado', JSON.stringify(usuarioLogado));
+        }
+
+        function mostrarTela(tela) {
+            if (tela === 'admin' && (!usuarioLogado || !usuarioLogado.isAdmin)) {
+                mostrarTela('login');
+                return;
+            }
+            ['vitrine', 'login', 'loja', 'admin'].forEach(t => {
+                document.getElementById(`tela-${t}`).classList.add('hidden');
+            });
+            document.getElementById(`tela-${tela}`).classList.remove('hidden');
+
+            if (tela === 'vitrine') renderizarLojas();
+            if (tela === 'admin') atualizarPainelAdmin();
+        }
+
+        function alternarAbaAuth(aba) {
+            const isLogin = aba === 'login';
+            document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+            document.getElementById('form-cadastro').classList.toggle('hidden', isLogin);
+            document.getElementById('tab-login').className = isLogin
+                ? 'flex-1 py-2 font-bold text-red-600 border-b-2 border-red-600'
+                : 'flex-1 py-2 font-bold text-gray-500';
+            document.getElementById('tab-cadastro').className = !isLogin
+                ? 'flex-1 py-2 font-bold text-red-600 border-b-2 border-red-600'
+                : 'flex-1 py-2 font-bold text-gray-500';
+        }
+
+        function fazerCadastro(e) {
+            e.preventDefault();
+            const novoUser = {
+                nome: document.getElementById('cad-nome').value.trim(),
+                email: document.getElementById('cad-email').value.trim(),
+                endereco: document.getElementById('cad-endereco').value.trim(),
+                senha: document.getElementById('cad-senha').value,
+                isAdmin: false
+            };
+            usuarios.push(novoUser);
+            usuarioLogado = novoUser;
+            salvarDados();
+            atualizarHeaderUsuario();
+            alert('Cadastro realizado com sucesso!');
+            mostrarTela('vitrine');
+        }
+
+        function fazerLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const senha = document.getElementById('login-senha').value;
+
+            if (email === ADMIN_CREDS.email && senha === ADMIN_CREDS.senha) {
+                usuarioLogado = { nome: 'Administrador', email: email, isAdmin: true };
+                salvarDados();
+                atualizarHeaderUsuario();
+                mostrarTela('admin');
+                return;
+            }
+
+            const user = usuarios.find(u => u.email === email && u.senha === senha);
+            if (user) {
+                usuarioLogado = user;
+                salvarDados();
+                atualizarHeaderUsuario();
+                mostrarTela('vitrine');
+            } else {
+                alert('E-mail ou senha incorretos!');
+            }
+        }
+
+        function sair() {
+            usuarioLogado = null;
+            salvarDados();
+            atualizarHeaderUsuario();
+            mostrarTela('vitrine');
+        }
+
+        function atualizarHeaderUsuario() {
+            const menu = document.getElementById('user-menu');
+            if (usuarioLogado) {
+                const btnAdmin = usuarioLogado.isAdmin
+                    ? `<button onclick="mostrarTela('admin')" class="bg-yellow-400 text-black px-2 py-1 rounded text-xs font-bold mr-1">Admin</button>`
+                    : '';
+                menu.innerHTML = `${btnAdmin}<span class="text-xs hidden sm:inline mr-2">Olá, ${usuarioLogado.nome.split(' ')[0]}</span><button onclick="sair()" class="bg-red-800 px-2 py-1 rounded text-xs">Sair</button>`;
+                if (!usuarioLogado.isAdmin) {
+                    document.getElementById('chk-nome').value = usuarioLogado.nome || '';
+                    document.getElementById('chk-endereco').value = usuarioLogado.endereco || '';
+                }
+            } else {
+                menu.innerHTML = `<button onclick="mostrarTela('login')" class="bg-red-700 hover:bg-red-800 px-3 py-1.5 rounded text-sm font-medium"><i class="fas fa-user mr-1"></i> Entrar</button>`;
+            }
+        }
+
+        function filtrarCategoria(cat, el) {
+            categoriaFiltro = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.className = 'cat-btn bg-white text-gray-700 border px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap';
+            });
+            if (el) el.className = 'cat-btn bg-red-600 text-white px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap';
+            renderizarLojas();
+        }
+
+        function renderizarLojas() {
+            const busca = document.getElementById('busca-input').value.toLowerCase();
+            const container = document.getElementById('lista-lojas');
+            container.innerHTML = '';
+
+            const filtradas = lojas.filter(l => {
+                const matchCat = categoriaFiltro === 'Todos' || l.categoria === categoriaFiltro;
+                const matchBusca = l.nome.toLowerCase().includes(busca) || l.categoria.toLowerCase().includes(busca);
+                return matchCat && matchBusca;
+            });
+
+            filtradas.forEach(loja => {
+                container.innerHTML += `
+                    <div onclick="abrirLoja(${loja.id})" class="bg-white rounded-xl shadow hover:shadow-lg transition cursor-pointer p-5 border-l-4 border-red-600 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="font-bold text-lg text-gray-800">${loja.nome}</h3>
+                                <span class="bg-red-100 text-red-700 text-xs px-2 py-0.5 rounded font-bold">${loja.categoria}</span>
+                            </div>
+                            <p class="text-sm text-gray-500"><i class="fas fa-map-marker-alt text-red-500 mr-1"></i> ${loja.endereco}</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t flex justify-between items-center text-sm">
+                            <span class="text-green-600 font-bold">Entrega: R$ ${parseFloat(loja.taxa).toFixed(2)}</span>
+                            <span class="text-red-600 font-bold">Ver Cardápio →</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function abrirLoja(id) {
+            lojaAtual = lojas.find(l => l.id === id);
+            document.getElementById('loja-detalhes').innerHTML = `
+                <h2 class="text-2xl font-bold">${lojaAtual.nome}</h2>
+                <p class="text-gray-600 text-sm">${lojaAtual.categoria} • ${lojaAtual.endereco} • Taxa de entrega: R$ ${parseFloat(lojaAtual.taxa).toFixed(2)}</p>
+            `;
+            const listaProd = document.getElementById('lista-produtos');
+            listaProd.innerHTML = '';
+            lojaAtual.produtos.forEach(p => {
+                listaProd.innerHTML += `
+                    <div class="bg-white p-4 rounded-xl shadow flex justify-between items-center">
+                        <div>
+                            <h4 class="font-bold">${p.nome}</h4>
+                            <p class="text-xs text-gray-500">${p.desc || ''}</p>
+                            <p class="font-bold text-green-600 mt-1">R$ ${parseFloat(p.preco).toFixed(2)}</p>
+                        </div>
+                        <button onclick="addCarrinho(${p.id})" class="bg-red-600 text-white px-3 py-1.5 rounded font-bold text-sm hover:bg-red-700">+ Add</button>
+                    </div>
+                `;
+            });
+            mostrarTela('loja');
+        }
+
+        function addCarrinho(prodId) {
+            if (carrinho.length > 0 && carrinho[0].lojaId !== lojaAtual.id) {
+                if (!confirm('Você tem itens de outra loja no carrinho. Deseja limpar para adicionar desta loja?')) return;
+                carrinho = [];
+            }
+            const prod = lojaAtual.produtos.find(p => p.id === prodId);
+            const itemExistente = carrinho.find(i => i.id === prodId);
+            if (itemExistente) {
+                itemExistente.qtd++;
+            } else {
+                carrinho.push({ ...prod, qtd: 1, lojaId: lojaAtual.id, lojaNome: lojaAtual.nome, lojaWhats: lojaAtual.whatsapp, taxa: lojaAtual.taxa });
+            }
+            atualizarCarrinhoUI();
+        }
+
+        function atualizarCarrinhoUI() {
+            const count = carrinho.reduce((acc, i) => acc + i.qtd, 0);
+            document.getElementById('cart-count').innerText = count;
+
+            const container = document.getElementById('cart-items');
+            container.innerHTML = '';
+            if (carrinho.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-500 mt-10">Seu carrinho está vazio.</p>';
+                document.getElementById('cart-total').innerText = 'R$ 0,00';
+                return;
+            }
+
+            let subtotal = 0;
+            carrinho.forEach((item, idx) => {
+                subtotal += item.preco * item.qtd;
+                container.innerHTML += `
+                    <div class="flex justify-between items-center bg-gray-50 p-2 rounded border">
+                        <div>
+                            <p class="font-bold text-sm">${item.nome}</p>
+                            <p class="text-xs text-gray-600">R$ ${parseFloat(item.preco).toFixed(2)} x ${item.qtd}</p>
+                        </div>
+                        <button onclick="removerItem(${idx})" class="text-red-500 text-sm font-bold"><i class="fas fa-trash"></i></button>
+                    </div>
+                `;
+            });
+            const taxa = carrinho[0].taxa;
+            const total = subtotal + taxa;
+            container.innerHTML += `<p class="text-xs text-right text-gray-500">Taxa de entrega: R$ ${parseFloat(taxa).toFixed(2)}</p>`;
+            document.getElementById('cart-total').innerText = `R$ ${total.toFixed(2).replace('.', ',')}`;
+        }
+
+        function removerItem(idx) {
+            carrinho.splice(idx, 1);
+            atualizarCarrinhoUI();
+        }
+
+        function abrirCarrinho() {
+            document.getElementById('modal-carrinho').classList.remove('hidden');
+        }
+
+        function fecharCarrinho() {
+            document.getElementById('modal-carrinho').classList.add('hidden');
+        }
+
+        function gerarResumoPedido() {
+            const nome = document.getElementById('chk-nome').value || 'Não informado';
+            const end = document.getElementById('chk-endereco').value || 'Não informado';
+            const ref = document.getElementById('chk-ref').value || 'Nenhuma';
+            const pag = document.getElementById('chk-pag').value;
+            const taxa = carrinho[0].taxa;
+            const subtotal = carrinho.reduce((acc, i) => acc + (i.preco * i.qtd), 0);
+            const total = subtotal + taxa;
+            const data = new Date().toLocaleString('pt-BR');
+
+            let texto = `*NOVO PEDIDO - GBS DELIVERY (Guaiúba)*\n`;
+            texto += `Loja: ${carrinho[0].lojaNome}\n`;
+            texto += `Data: ${data}\n`;
+            texto += `--------------------------\n`;
+            carrinho.forEach(i => {
+                texto += `${i.qtd}x ${i.nome} - R$ ${(i.preco * i.qtd).toFixed(2)}\n`;
+            });
+            texto += `--------------------------\n`;
+            texto += `Subtotal: R$ ${subtotal.toFixed(2)}\n`;
+            texto += `Taxa Entrega: R$ ${taxa.toFixed(2)}\n`;
+            texto += `*TOTAL: R$ ${total.toFixed(2)}*\n\n`;
+            texto += `*DADOS DE ENTREGA:*\n`;
+            texto += `Cliente: ${nome}\n`;
+            texto += `Endereço: ${end}\n`;
+            texto += `Referência: ${ref}\n`;
+            texto += `Pagamento: ${pag}\n`;
+
+            return { texto, nome, end, ref, pag, subtotal, taxa, total, data };
+        }
+
+        function finalizarPedidoWhats() {
+            if (carrinho.length === 0) return alert('Adicione itens ao carrinho!');
+            const info = gerarResumoPedido();
+            const whats = carrinho[0].lojaWhats.replace(/\D/g, '');
+            const url = `https://wa.me/55${whats}?text=${encodeURIComponent(info.texto)}`;
+            window.open(url, '_blank');
+        }
+
+        function imprimirComanda() {
+            if (carrinho.length === 0) return alert('Adicione itens ao carrinho!');
+            const info = gerarResumoPedido();
+            const div = document.getElementById('comanda-impressao');
+            const itensHtml = carrinho.map(i => `<div>${i.qtd}x ${i.nome} ..... R$ ${(i.preco * i.qtd).toFixed(2)}</div>`).join('');
+            div.innerHTML = `
+                <div style="text-align:center; border-bottom: 1px dashed #000; padding-bottom: 5px; margin-bottom: 5px;">
+                    <strong>GBS DELIVERY - GUAIÚBA/CE</strong><br>
+                    ${carrinho[0].lojaNome}<br>
+                    ${info.data}
+                </div>
+                <div style="border-bottom: 1px dashed #000; padding-bottom: 5px; margin-bottom: 5px;">
+                    ${itensHtml}
+                </div>
+                <div>
+                    Subtotal: R$ ${info.subtotal.toFixed(2)}<br>
+                    Taxa Entrega: R$ ${info.taxa.toFixed(2)}<br>
+                    <strong>TOTAL: R$ ${info.total.toFixed(2)}</strong>
+                </div>
+                <div style="border-top: 1px dashed #000; margin-top: 5px; padding-top: 5px;">
+                    <strong>Cliente:</strong> ${info.nome}<br>
+                    <strong>End:</strong> ${info.end}<br>
+                    <strong>Ref:</strong> ${info.ref}<br>
+                    <strong>Pag:</strong> ${info.pag}
+                </div>
+                <div style="text-align:center; margin-top: 10px; font-size: 10px;">
+                    Obrigado pela preferência!
+                </div>
+            `;
+            window.print();
+        }
+
+        function atualizarPainelAdmin() {
+            const select = document.getElementById('prod-loja-id');
+            const lista = document.getElementById('admin-lista-lojas');
+            select.innerHTML = '';
+            lista.innerHTML = '';
+
+            lojas.forEach(l => {
+                select.innerHTML += `<option value="${l.id}">${l.nome} (${l.categoria})</option>`;
+                lista.innerHTML += `
+                    <div class="flex justify-between items-center border p-3 rounded bg-gray-50">
+                        <div>
+                            <p class="font-bold">${l.nome} <span class="text-xs text-gray-500">(${l.categoria})</span></p>
+                            <p class="text-xs">WhatsApp: ${l.whatsapp} | Produtos: ${l.produtos.length}</p>
+                        </div>
+                        <button onclick="removerLoja(${l.id})" class="text-red-600 text-xs font-bold hover:underline">Excluir</button>
+                    </div>
+                `;
+            });
+        }
+
+        function cadastrarLoja(e) {
+            e.preventDefault();
+            const novaLoja = {
+                id: Date.now(),
+                nome: document.getElementById('loja-nome').value,
+                categoria: document.getElementById('loja-cat').value,
+                whatsapp: document.getElementById('loja-whats').value.replace(/\D/g, ''),
+                endereco: document.getElementById('loja-endereco').value,
+                taxa: parseFloat(document.getElementById('loja-taxa').value),
+                produtos: []
+            };
+            lojas.push(novaLoja);
+            salvarDados();
+            e.target.reset();
+            atualizarPainelAdmin();
+            alert('Loja cadastrada com sucesso!');
+        }
+
+        function cadastrarProduto(e) {
+            e.preventDefault();
+            const lojaId = parseInt(document.getElementById('prod-loja-id').value);
+            const loja = lojas.find(l => l.id === lojaId);
+            if (!loja) return;
+            loja.produtos.push({
+                id: Date.now(),
+                nome: document.getElementById('prod-nome').value,
+                desc: document.getElementById('prod-desc').value,
+                preco: parseFloat(document.getElementById('prod-preco').value)
+            });
+            salvarDados();
+            e.target.reset();
+            atualizarPainelAdmin();
+            alert('Produto adicionado com sucesso!');
+        }
+
+        function removerLoja(id) {
+            if (!confirm('Deseja realmente excluir esta loja?')) return;
+            lojas = lojas.filter(l => l.id !== id);
+            salvarDados();
+            atualizarPainelAdmin();
+        }
+
+        atualizarHeaderUsuario();
+        renderizarLojas();
+    </script>
+</body>
+</html>
